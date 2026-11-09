@@ -41,13 +41,20 @@ import java.util.Map;
 public class OkHttpResponse implements HttpResponse {
     private final OkHttpUtils utils;
     private final Response response;
+    /** 产生该响应的请求（用于中止；可能为 null） */
+    private final Call call;
     private volatile MultiMap<String> cookies;
     private final int statusCode;
     private final String statusMessage;
 
-    public OkHttpResponse(OkHttpUtils utils, int statusCode, Response response) {
+    /**
+     * @param call 产生该响应的请求（每个响应只中止自己的请求，同一工具实例发出的多个请求互不影响）
+     * @since 4.2
+     */
+    public OkHttpResponse(OkHttpUtils utils, int statusCode, Response response, Call call) {
         this.utils = utils;
         this.response = response;
+        this.call = call;
         this.statusCode = statusCode;
         this.statusMessage = response.message();
     }
@@ -198,7 +205,6 @@ public class OkHttpResponse implements HttpResponse {
     @Override
     public void abort() {
         // Call.cancel 直接关闭 socket（线程安全），阻塞中的读取会立即失败
-        Call call = utils.getCall();
         if (call != null) {
             call.cancel();
         } else {

@@ -51,20 +51,9 @@ public class OkHttpUtils extends AbstractHttpUtils implements HttpUtils {
     protected static final OkHttpDispatcherLoader dispatcherLoader = OkHttpDispatcherLoader.getInstance();
 
     private int redirectCount;
-    /** 当前（最后一次，含重定向）发出的 Call，用于中止响应 */
-    private volatile Call _call;
 
     public OkHttpUtils(String url) {
         super(url);
-    }
-
-    /**
-     * 获取当前发出的 Call（用于中止响应）
-     *
-     * @since 4.2
-     */
-    protected Call getCall() {
-        return _call;
     }
 
     private RequestBody _bodyRaw;
@@ -219,11 +208,9 @@ public class OkHttpUtils extends AbstractHttpUtils implements HttpUtils {
 
         if (future == null) {
             Call call = _client.newCall(_builder.build());
-            _call = call;
-            return getResponse(call.execute(), method, null);
+            return getResponse(call, call.execute(), method, null);
         } else {
             Call asyncCall = _client.newCall(_builder.build());
-            _call = asyncCall;
 
             // 调用方取消 future 时，取消底层 Call（释放调度名额并断开连接）
             future.whenComplete((r, e) -> {
@@ -242,7 +229,7 @@ public class OkHttpUtils extends AbstractHttpUtils implements HttpUtils {
                 @Override
                 public void onResponse(Call call, Response response) throws IOException {
                     try {
-                        HttpResponse resp = getResponse(response, method, future);
+                        HttpResponse resp = getResponse(call, response, method, future);
                         if (resp != null && future.complete(resp) == false) {
                             // future 已被取消（或已完成），没人会再关闭这个响应：在此关闭以归还连接
                             closeQuietly(resp);
@@ -329,7 +316,13 @@ public class OkHttpUtils extends AbstractHttpUtils implements HttpUtils {
         return Arrays.asList(ConnectionSpec.COMPATIBLE_TLS, ConnectionSpec.CLEARTEXT);
     }
 
-    protected HttpResponse getResponse(Response response, String method, CompletableFuture<HttpResponse> future) throws IOException {
+    /**
+     * 处理响应（重定向时发起新请求）
+     *
+     * @param call 产生该响应的请求（响应中止时取消的就是它）
+     * @since 4.2 增加 call 参数
+     */
+    protected HttpResponse getResponse(Call call, Response response, String method, CompletableFuture<HttpResponse> future) throws IOException {
         int statusCode = response.code();
 
         if (isRedirected(statusCode)) {
@@ -360,7 +353,7 @@ public class OkHttpUtils extends AbstractHttpUtils implements HttpUtils {
 
             return execDo(newMethod, future);
         } else {
-            return new OkHttpResponse(this, statusCode, response);
+            return new OkHttpResponse(this, statusCode, response, call);
         }
     }
 

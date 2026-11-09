@@ -1,5 +1,6 @@
 package features;
 
+import okhttp3.Call;
 import okhttp3.Response;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -230,7 +231,7 @@ public class AsyncCallbackTest {
         }
 
         @Override
-        protected HttpResponse getResponse(Response response, String method, CompletableFuture<HttpResponse> future) throws IOException {
+        protected HttpResponse getResponse(Call call, Response response, String method, CompletableFuture<HttpResponse> future) throws IOException {
             response.close();
             responded.countDown();
             return handler.handle(future);

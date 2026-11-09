@@ -39,6 +39,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 
 /**
  * Http 工具基类
@@ -461,18 +462,7 @@ public abstract class AbstractHttpUtils implements HttpUtils {
 
     @Override
     public Flux<String> execAsLineStream(String method) {
-        return Mono.fromFuture(execAsync(method))
-                .flatMapMany(resp -> {
-                    if (resp.code() < 400) {
-                        // 直接使用非弃用的 Flux 返回接口
-                        return TextStreamUtil.parseLineStream(resp);
-                    } else {
-                        // 错误响应必须关闭以归还连接，避免连接泄漏
-                        HttpResponseException ex = resp.createError();
-                        RunUtil.runAndTry(resp::close);
-                        return Flux.error(ex);
-                    }
-                });
+        return execAsTextStream(method, TextStreamUtil::parseLineStream);
     }
 
     @Override
@@ -480,11 +470,29 @@ public abstract class AbstractHttpUtils implements HttpUtils {
         this.header("Accept", "text/event-stream");
         this.header("Cache-Control", "no-cache");
 
-        return Mono.fromFuture(execAsync(method))
+        return execAsTextStream(method, TextStreamUtil::parseSseStream);
+    }
+
+    /**
+     * 执行请求并解析为文本流
+     * <ul>
+     *   <li>请求在订阅时才发出（不订阅不发；每次订阅各发一次，retry 会重新发请求）。</li>
+     *   <li>响应已到但因取消未被使用时（被丢弃），关闭它以归还连接。</li>
+     *   <li>错误响应关闭后转为 {@link HttpResponseException}。</li>
+     * </ul>
+     */
+    private <T> Flux<T> execAsTextStream(String method, Function<HttpResponse, Flux<T>> parser) {
+        return Mono.defer(() -> Mono.fromFuture(execAsync(method)))
+                .doOnDiscard(HttpResponse.class, resp -> RunUtil.runAndTry(resp::close))
                 .flatMapMany(resp -> {
                     if (resp.code() < 400) {
-                        // 直接使用非弃用的 Flux 返回接口
-                        return TextStreamUtil.parseSseStream(resp);
+                        try {
+                            return parser.apply(resp);
+                        } catch (Throwable e) {
+                            // 解析流没建起来（如取 body 失败），没人会再关闭这个响应
+                            RunUtil.runAndTry(resp::close);
+                            return Flux.error(e);
+                        }
                     } else {
                         // 错误响应必须关闭以归还连接，避免连接泄漏
                         HttpResponseException ex = resp.createError();

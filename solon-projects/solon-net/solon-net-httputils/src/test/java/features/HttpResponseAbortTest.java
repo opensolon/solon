@@ -66,8 +66,8 @@ public class HttpResponseAbortTest {
         };
         ResponseBody body = ResponseBody.create(MediaType.get("text/plain"), 0, Okio.buffer(source));
 
-        // 没有发出过请求的工具实例：没有可取消的 Call，退回关闭响应
-        OkHttpResponse resp = new OkHttpResponse(new OkHttpUtils(URL_TEXT), 200, okResponse(body));
+        // 没有可取消的 Call：退回关闭响应
+        OkHttpResponse resp = new OkHttpResponse(new OkHttpUtils(URL_TEXT), 200, okResponse(body), null);
         resp.abort();
 
         Assertions.assertEquals(1, closes.get());
@@ -76,8 +76,28 @@ public class HttpResponseAbortTest {
     @Test
     public void ok_abortWithoutCall_ignoresCloseFailure() {
         // 没有 body 的 Response 在 close 时抛 IllegalStateException
-        OkHttpResponse resp = new OkHttpResponse(new OkHttpUtils(URL_TEXT), 200, okResponse(null));
+        OkHttpResponse resp = new OkHttpResponse(new OkHttpUtils(URL_TEXT), 200, okResponse(null), null);
         Assertions.assertDoesNotThrow(resp::abort);
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void ok_deprecatedConstructor_abortFallsBackToClose() {
+        AtomicInteger closes = new AtomicInteger();
+        ForwardingSource source = new ForwardingSource(new Buffer()) {
+            @Override
+            public void close() throws IOException {
+                closes.incrementAndGet();
+                super.close();
+            }
+        };
+        ResponseBody body = ResponseBody.create(MediaType.get("text/plain"), 0, Okio.buffer(source));
+
+        // 旧构造不带 Call：abort 退回关闭响应（不会去取消工具实例上别的请求）
+        OkHttpResponse resp = new OkHttpResponse(new OkHttpUtils(URL_TEXT), 200, okResponse(body));
+        resp.abort();
+
+        Assertions.assertEquals(1, closes.get());
     }
 
     @Test
