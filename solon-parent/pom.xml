@@ -42,6 +42,7 @@
         <solon-java25.version>4.1.1</solon-java25.version>
 
         <nami.version>4.1.1</nami.version>
+        <solon-net.version>4.2.0-SNAPSHOT</solon-net.version>
         <solon-server.version>4.1.1</solon-server.version>
         <solon-serialization.version>4.1.1</solon-serialization.version>
 
@@ -1142,19 +1143,19 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-net</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-net.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-net-stomp</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-net.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-net-httputils</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-net.version}</version>
             </dependency>
 
             <dependency>

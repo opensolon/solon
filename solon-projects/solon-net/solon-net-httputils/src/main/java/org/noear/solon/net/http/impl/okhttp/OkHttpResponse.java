@@ -15,6 +15,7 @@
  */
 package org.noear.solon.net.http.impl.okhttp;
 
+import okhttp3.Call;
 import okhttp3.MediaType;
 import okhttp3.Response;
 import org.noear.solon.core.util.MultiMap;
@@ -192,5 +193,20 @@ public class OkHttpResponse implements HttpResponse {
     @Override
     public void close() throws IOException {
         response.close();
+    }
+
+    @Override
+    public void abort() {
+        // Call.cancel 直接关闭 socket（线程安全），阻塞中的读取会立即失败
+        Call call = utils.getCall();
+        if (call != null) {
+            call.cancel();
+        } else {
+            try {
+                response.close();
+            } catch (Throwable ignored) {
+                //ignore
+            }
+        }
     }
 }

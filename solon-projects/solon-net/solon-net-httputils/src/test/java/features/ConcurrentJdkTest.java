@@ -42,7 +42,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * JDK 适配：对齐生产并行/keep-alive/异步调度场景。
  * <p>
  * JDK 无应用层连接池，连接复用依赖 JVM keep-alive（默认 close 不 disconnect）；
- * 异步靠自建线程池（有界队列 + CallerRunsPolicy）。
+ * 异步靠自建线程池（线程扩到上限后排队，不在调用方线程回退执行）。
  *
  * @since 4.0.4
  */
@@ -281,7 +281,8 @@ public class ConcurrentJdkTest {
             Assertions.assertTrue(tpe.getMaximumPoolSize() >= 1);
             // maxThreads 映射自 HttpConfiguration.maxRequests（懒加载后固化）
             Assertions.assertEquals(Math.max(1, HttpConfiguration.getMaxRequests()), tpe.getMaximumPoolSize());
-            // 有界队列 + CallerRunsPolicy：生产背压语义
+            // 不使用 CallerRunsPolicy：调用方可能是响应式事件线程
+            Assertions.assertFalse(tpe.getRejectedExecutionHandler() instanceof ThreadPoolExecutor.CallerRunsPolicy);
             Assertions.assertTrue(tpe.getQueue().remainingCapacity() >= 0);
             Assertions.assertNotNull(tpe.getRejectedExecutionHandler());
         }
@@ -289,7 +290,7 @@ public class ConcurrentJdkTest {
 
     @Test
     public void asyncBurstBeyondQueueStillCompletes() throws Exception {
-        // 生产风险点：队列容量 64 + maxThreads；突发超过缓冲时 CallerRunsPolicy 回退调用方线程
+        // 突发超过线程上限时排队（不在调用方线程执行）
         // 这里验证“超队列规模”的异步突发最终仍能全部完成，不丢任务、不挂死
         final int count = 100;
         List<CompletableFuture<HttpResponse>> futures = new ArrayList<CompletableFuture<HttpResponse>>(count);

@@ -37,6 +37,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * Http 工具 JDK HttpURLConnection 实现
@@ -143,16 +144,37 @@ public class JdkHttpUtils extends AbstractHttpUtils implements HttpUtils {
         if (future == null) {
             return request(_client, method, null);
         } else {
-            dispatcherLoader.getDispatcher().submit(() -> {
-                try {
-                    HttpResponse resp = request(_client, method, future);
-                    if (resp != null) {
-                        future.complete(resp);
-                    }
-                } catch (IOException | RuntimeException e) {
-                    future.completeExceptionally(e);
+            // 调用方取消 future 时，断开当前连接（使阻塞中的连接/读取尽快退出）
+            future.whenComplete((r, e) -> {
+                if (future.isCancelled()) {
+                    _client.disconnect();
                 }
             });
+
+            try {
+                dispatcherLoader.getDispatcher().execute(() -> {
+                    if (future.isDone()) {
+                        //已取消（或已完成），不再发起请求
+                        return;
+                    }
+
+                    try {
+                        HttpResponse resp = request(_client, method, future);
+                        if (resp != null && future.complete(resp) == false) {
+                            // future 已被取消（或已完成），没人会再关闭这个响应：在此关闭以归还连接
+                            try {
+                                resp.close();
+                            } catch (Throwable ignored) {
+                                //ignore
+                            }
+                        }
+                    } catch (Throwable e) {
+                        future.completeExceptionally(e);
+                    }
+                });
+            } catch (RejectedExecutionException e) {
+                future.completeExceptionally(e);
+            }
 
             return null;
         }

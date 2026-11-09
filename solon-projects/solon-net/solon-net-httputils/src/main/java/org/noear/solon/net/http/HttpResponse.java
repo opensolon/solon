@@ -123,4 +123,21 @@ public interface HttpResponse extends Closeable {
      */
     Map<String, List<String>> headerMap();
 
+    /**
+     * 中止响应（断开底层连接，不归还连接池）
+     * <p>用于取消正在读取的流：另一线程阻塞在读取上时，{@link #close()} 可能要等读取返回才能拿到锁，
+     * abort 则断开连接，使阻塞的读取尽快抛出异常退出。可从任意线程调用，可重复调用，不阻塞调用方。</p>
+     * <p>注意：abort 只负责断开，不代替 close。中止后仍需调用 {@link #close()} 释放响应
+     * （通常由读取方在退出读取后调用）。断开的及时性因实现而异：OkHttp 立即断开；
+     * JDK HttpURLConnection 要等阻塞中的读取返回（下一段数据到达或读超时）。默认实现直接调用 close。</p>
+     *
+     * @since 4.2
+     */
+    default void abort() {
+        try {
+            close();
+        } catch (IOException ignored) {
+            //ignore
+        }
+    }
 }

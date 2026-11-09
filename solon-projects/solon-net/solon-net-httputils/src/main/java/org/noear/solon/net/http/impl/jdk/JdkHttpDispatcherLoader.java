@@ -30,6 +30,7 @@ import java.util.concurrent.*;
  * @author noear
  * @since 3.3
  * @since 4.0.4 线程池上限可配置，默认 daemon 线程
+ * @since 4.2 不再在调用方线程上回退执行（去掉 CallerRunsPolicy），超出线程上限时排队
  */
 public class JdkHttpDispatcherLoader {
     private volatile ExecutorService dispatcher;
@@ -42,13 +43,15 @@ public class JdkHttpDispatcherLoader {
                     if (Solon.appIf(app -> app.cfg().isEnabledVirtualThreads())) {
                         dispatcher = ThreadsUtil.newVirtualThreadPerTaskExecutor("http-dispatcher-");
                     } else {
+                        // 线程先扩到 maxThreads 再排队；空闲 60 秒回收。
+                        // 不用 CallerRunsPolicy：调用方可能是响应式事件线程，不能在其上执行阻塞请求
                         int maxThreads = Math.max(1, HttpConfiguration.getMaxRequests());
-                        int coreThreads = Math.max(2, maxThreads / 4);
-                        dispatcher = new ThreadPoolExecutor(coreThreads, maxThreads,
+                        ThreadPoolExecutor executor = new ThreadPoolExecutor(maxThreads, maxThreads,
                                 60, TimeUnit.SECONDS,
-                                new LinkedBlockingQueue<>(64),
-                                new NamedThreadFactory("http-dispatcher-").daemon(true),
-                                new ThreadPoolExecutor.CallerRunsPolicy());
+                                new LinkedBlockingQueue<>(),
+                                new NamedThreadFactory("http-dispatcher-").daemon(true));
+                        executor.allowCoreThreadTimeOut(true);
+                        dispatcher = executor;
                     }
                 }
             } finally {

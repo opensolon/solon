@@ -19,6 +19,7 @@ import org.noear.solon.Solon;
 import org.noear.solon.Utils;
 import org.noear.solon.core.util.IoUtil;
 import org.noear.solon.core.util.MultiMap;
+import org.noear.solon.core.util.NamedThreadFactory;
 import org.noear.solon.exception.SolonException;
 import org.noear.solon.net.http.HttpResponse;
 import org.noear.solon.net.http.HttpResponseException;
@@ -31,6 +32,11 @@ import java.lang.reflect.Type;
 import java.net.HttpURLConnection;
 import java.nio.charset.Charset;
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
@@ -285,5 +291,36 @@ public class JdkHttpResponse implements HttpResponse {
     @Override
     public void close() throws IOException {
         body().close();
+    }
+
+    @Override
+    public void abort() {
+        if (aborted.compareAndSet(false, true) == false) {
+            return;
+        }
+
+        // HttpURLConnection 没有可以打断阻塞读取的公开方法：disconnect 内部会先关闭输入流，
+        // 而输入流 close 与 read 是同一把锁。这里异步断开，保证取消方不被阻塞；
+        // 连接会在下一段数据到达或读超时后关闭。需要立即断开请使用 OkHttp 实现。
+        // 断开线程可能一直等到读超时，所以用专用线程，不占用全局 RunUtil 线程池
+        AbortExecutorHolder.EXECUTOR.execute(() -> {
+            try {
+                http.disconnect();
+            } catch (Throwable ignored) {
+                //ignore
+            }
+        });
+    }
+
+    private final AtomicBoolean aborted = new AtomicBoolean(false);
+
+    /**
+     * 中止专用线程池（daemon，按需扩展，空闲 60 秒回收；懒加载）
+     */
+    private static class AbortExecutorHolder {
+        static final ExecutorService EXECUTOR = new ThreadPoolExecutor(0, Integer.MAX_VALUE,
+                60, TimeUnit.SECONDS,
+                new SynchronousQueue<>(),
+                new NamedThreadFactory("http-abort-").daemon(true));
     }
 }
