@@ -94,7 +94,7 @@ public class HttpResponseAbortTest {
         ResponseBody body = ResponseBody.create(MediaType.get("text/plain"), 0, Okio.buffer(source));
 
         // 旧构造不带 Call：abort 退回关闭响应（不会去取消工具实例上别的请求）
-        OkHttpResponse resp = new OkHttpResponse(new OkHttpUtils(URL_TEXT), 200, okResponse(body));
+        OkHttpResponse resp = new OkHttpResponse(new OkHttpUtils(URL_TEXT), 200, okResponse(body), null);
         resp.abort();
 
         Assertions.assertEquals(1, closes.get());
