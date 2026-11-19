@@ -31,7 +31,7 @@
 
         <maven-war.version>3.4.0</maven-war.version>
 
-        <solon.version>4.1.1</solon.version>
+        <solon.version>4.2.0-SNAPSHOT</solon.version>
         <solon-ai.version>4.2.0-SNAPSHOT</solon-ai.version>
         <solon-flow.version>4.1.1</solon-flow.version>
         <solon-expression.version>4.2.0-SNAPSHOT</solon-expression.version>
@@ -42,9 +42,8 @@
         <solon-java25.version>4.1.1</solon-java25.version>
 
         <nami.version>4.1.1</nami.version>
-        <solon-net.version>4.2.0-SNAPSHOT</solon-net.version>
         <solon-server.version>4.1.1</solon-server.version>
-        <solon-serialization.version>4.1.1</solon-serialization.version>
+        <solon-serialization.version>4.2.0-SNAPSHOT</solon-serialization.version>
 
         <solonx.version>1.4.0</solonx.version>
 
@@ -113,13 +112,13 @@
         <knife4j.version>4.5.0</knife4j.version>
         <therapi-runtime-javadoc.version>0.13.0</therapi-runtime-javadoc.version>
 
-        <jackson.version>2.21.7</jackson.version>
-        <jackson-annotations.version>2.21</jackson-annotations.version>
+        <jackson.version>2.23.0</jackson.version>
+        <jackson-annotations.version>2.23</jackson-annotations.version>
         <gson.version>2.14.0</gson.version>
         <fury.version>0.10.3</fury.version>
         <fory.version>1.7.7</fory.version>
         <hessian.version>4.0.66</hessian.version>
-        <hessian-sofa.version>4.1.1</hessian-sofa.version>
+        <hessian-sofa.version>4.2.0-SNAPSHOT</hessian-sofa.version>
         <hessian-lite.version>4.0.3</hessian-lite.version>
         <protostuff.version>1.8.0</protostuff.version>
         <kryo.version>5.6.2</kryo.version>
@@ -550,6 +549,11 @@
             </dependency>
             <dependency>
                 <groupId>org.noear</groupId>
+                <artifactId>solon-ai-testkit</artifactId>
+                <version>${solon-ai.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.noear</groupId>
                 <artifactId>solon-ai-router</artifactId>
                 <version>${solon-ai.version}</version>
             </dependency>
@@ -580,6 +584,16 @@
             </dependency>
             <dependency>
                 <groupId>org.noear</groupId>
+                <artifactId>solon-ai-harness-core</artifactId>
+                <version>${solon-ai.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>solon-ai-harness-testkit</artifactId>
+                <version>${solon-ai.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.noear</groupId>
                 <artifactId>solon-ai-harness-goal</artifactId>
                 <version>${solon-ai.version}</version>
             </dependency>
@@ -596,11 +610,6 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-ai-harness-loop</artifactId>
-                <version>${solon-ai.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.noear</groupId>
-                <artifactId>solon-ai-harness-core</artifactId>
                 <version>${solon-ai.version}</version>
             </dependency>
             <dependency>
@@ -1143,19 +1152,19 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-net</artifactId>
-                <version>${solon-net.version}</version>
+                <version>${solon.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-net-stomp</artifactId>
-                <version>${solon-net.version}</version>
+                <version>${solon.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-net-httputils</artifactId>
-                <version>${solon-net.version}</version>
+                <version>${solon.version}</version>
             </dependency>
 
             <dependency>

@@ -31,6 +31,8 @@
 * 添加 solon-ai-harness-steer 插件
 * 添加 solon-ai-harness-queue 插件
 * 添加 solon-ai-harness-host 插件
+* 添加 solon-ai-harness-testkit 插件
+* 添加 solon-ai-testkit 插件
 * 添加 solon-ai-talent-todo 插件
 * 优化 solon-net-httputils 响应式支持
 * 修复 solon SnelUtil 传 Properties/Props 时未走 kebab/camel 宽松匹配，导致 `@Condition(onExpression="${a.b.camelKey}")` 对 `a.b.camel-key` 配置不生效的问题（IKTW7U）
@@ -38,7 +40,7 @@
 * 调整 solon-ai-talent-mount 更名为 solon-ai-mount （为存算分离提供支持）
 * asm 升为 9.11.1 
 * reactor-core 升为 3.8.7
-* jackson 升为 2.21.7
+* jackson 升为 2.23.0
 * fory 升为 1.7.7
 
 ### 4.1.1

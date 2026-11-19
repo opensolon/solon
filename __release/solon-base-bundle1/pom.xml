@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.noear</groupId>
         <artifactId>solon-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.2.0-SNAPSHOT</version>
         <relativePath>../../solon-parent/pom.xml</relativePath>
     </parent>
 
@@ -17,6 +17,9 @@
     <packaging>pom</packaging>
 
     <modules>
+        <module>../../solon-projects/solon-tool/solon-maven-plugin</module>
+        <module>../../solon-projects/solon-tool/solon-configuration-processor</module>
+
         <module>../../solon-projects/solon-native/solon-aot</module>
 
         <module>../../solon-projects/solon-base/solon-handle</module>
@@ -25,6 +28,11 @@
         <module>../../solon-projects/solon-base/solon-mvc</module>
         <module>../../solon-projects/solon-base/solon-hotplug</module>
         <module>../../solon-projects/solon-base/solon-statemachine</module>
+
+        <module>../../solon-projects/solon-logging/solon-logging</module>
+        <module>../../solon-projects/solon-logging/solon-logging-log4j2</module>
+        <module>../../solon-projects/solon-logging/solon-logging-logback</module>
+        <module>../../solon-projects/solon-logging/solon-logging-simple</module>
 
         <module>../../solon-projects/solon-rx/solon-rx</module>
         <module>../../solon-projects/solon-rx/solon-web-rx</module>
@@ -41,5 +49,72 @@
         <module>../../solon-projects/solon-security/solon-security-vault</module>
         <module>../../solon-projects/solon-security/solon-security-validation</module>
         <module>../../solon-projects/solon-security/solon-security-web</module>
+
+        <module>../../solon-projects/solon-data/solon-data</module>
+        <module>../../solon-projects/solon-data/solon-data-dynamicds</module>
+        <module>../../solon-projects/solon-data/solon-data-shardingds</module>
+        <module>../../solon-projects/solon-data/solon-data-sqlutils</module>
+
+        <module>../../solon-projects/solon-data/solon-cache</module>
+        <module>../../solon-projects/solon-data/solon-cache-caffeine</module>
+        <module>../../solon-projects/solon-data/solon-cache-jedis</module>
+        <module>../../solon-projects/solon-data/solon-cache-spymemcached</module>
+        <module>../../solon-projects/solon-data/solon-cache-redisson</module>
+
+        <module>../../solon-projects/solon-docs/solon-docs</module>
+        <module>../../solon-projects/solon-docs/solon-docs-openapi2</module>
+        <module>../../solon-projects/solon-docs/solon-docs-openapi2-javadoc</module>
+        <module>../../solon-projects/solon-docs/solon-docs-openapi3</module>
+        <module>../../solon-projects/solon-docs/solon-openapi2-knife4j</module>
+        <module>../../solon-projects/solon-docs/solon-openapi3-knife4j</module>
+        <module>../../solon-projects/solon-docs/solon-swagger2-knife4j</module>
+
+        <module>../../solon-projects/solon-web/solon-sessionstate-jedis</module>
+        <module>../../solon-projects/solon-web/solon-sessionstate-local</module>
+        <module>../../solon-projects/solon-web/solon-sessionstate-jwt</module>
+        <module>../../solon-projects/solon-web/solon-sessionstate-redisson</module>
+
+        <module>../../solon-projects/solon-web/solon-web-webdav</module>
+        <module>../../solon-projects/solon-web/solon-web-staticfiles</module>
+        <module>../../solon-projects/solon-web/solon-web-cors</module>
+        <module>../../solon-projects/solon-web/solon-web-stop</module>
+        <module>../../solon-projects/solon-web/solon-web-sdl</module>
+        <module>../../solon-projects/solon-web/solon-web-sse</module>
+        <module>../../solon-projects/solon-web/solon-web-vertx</module>
+        <module>../../solon-projects/solon-web/solon-web-servlet</module>
+        <module>../../solon-projects/solon-web/solon-web-webservices</module>
+        <module>../../solon-projects/solon-web/solon-web-version</module>
+
+        <module>../../solon-projects/solon-net/solon-net</module>
+        <module>../../solon-projects/solon-net/solon-net-stomp</module>
+        <module>../../solon-projects/solon-net/solon-net-httputils</module>
+
+
+        <module>../../solon-projects/solon-faas/solon-faas-luffy</module>
+
+        <module>../../solon-projects/solon-detector/solon-health</module>
+        <module>../../solon-projects/solon-detector/solon-health-detector</module>
+
+        <module>../../solon-projects/solon-scheduling/solon-scheduling</module>
+        <module>../../solon-projects/solon-scheduling/solon-scheduling-simple</module>
+        <module>../../solon-projects/solon-scheduling/solon-scheduling-quartz</module>
+
+        <module>../../solon-projects/solon-shell/solon-shell</module>
+
+        <module>../../solon-projects/solon-view/solon-view</module>
+        <module>../../solon-projects/solon-view/solon-view-aifei-enjoy</module>
+        <module>../../solon-projects/solon-view/solon-view-freemarker</module>
+        <module>../../solon-projects/solon-view/solon-view-jsp</module>
+        <module>../../solon-projects/solon-view/solon-view-velocity</module>
+        <module>../../solon-projects/solon-view/solon-view-thymeleaf</module>
+        <module>../../solon-projects/solon-view/solon-view-enjoy</module>
+        <module>../../solon-projects/solon-view/solon-view-beetl</module>
+
+        <module>../../solon-shortcuts/solon-lib</module>
+        <module>../../solon-shortcuts/solon-web</module>
+
+        <module>../../solon-projects/solon-testing/solon-test</module>
+        <module>../../solon-projects/solon-testing/solon-test-junit4</module>
+        <module>../../solon-projects/solon-testing/solon-test-junit5</module>
     </modules>
 </project>
