@@ -43,6 +43,8 @@
 * reactor-core 升为 3.8.7
 * jackson 升为 2.23.0
 * fory 升为 1.7.7
+* wood 升为 1.4.9
+* redisson 升为 4.8.0
 
 ### 4.1.1
 
