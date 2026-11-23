@@ -40,6 +40,15 @@ import java.util.concurrent.ScheduledFuture;
 public class SimpleScheduler implements Lifecycle {
     static final Logger log = LoggerFactory.getLogger(SimpleScheduler.class);
 
+    /**
+     * 单次休眠的最大时长（同 Quartz idleWaitTime 默认值；休眠按单调时钟计时，需定期醒来才能感知系统时间跳变）
+     */
+    private static final long MAX_DELAY_MILLIS = 30_000L;
+    /**
+     * 错过触发的判定阈值（同 Quartz misfireThreshold 默认值）
+     */
+    private static final long MISFIRE_THRESHOLD_MILLIS = 60_000L;
+
     private final JobHolder jobHolder;
     /**
      * 调度表达式
@@ -152,6 +161,8 @@ public class SimpleScheduler implements Lifecycle {
 
         if (delayMillis < 0L) {
             delayMillis = 100L;
+        } else if (delayMillis > MAX_DELAY_MILLIS) {
+            delayMillis = MAX_DELAY_MILLIS;
         }
 
         RunUtil.delay(this::run, delayMillis);
@@ -173,7 +184,12 @@ public class SimpleScheduler implements Lifecycle {
                 //到时（=0）或超时（<0）了
                 jobFutureOfCron = RunUtil.async(this::exec0);
 
-                nextTime = cron.getNextValidTimeAfter(nextTime);
+                if (-delayMillis >= MISFIRE_THRESHOLD_MILLIS) {
+                    //错过触发（同 Quartz 默认的 FIRE_ONCE_NOW）：只补一次，从当前时间推算下次
+                    nextTime = cron.getNextValidTimeAfter(new Date());
+                } else {
+                    nextTime = cron.getNextValidTimeAfter(nextTime);
+                }
                 if (nextTime != null) {
                     //重新设定休息时间
                     delayMillis = nextTime.getTime() - System.currentTimeMillis();
