@@ -26,16 +26,16 @@
 
 ### 4.2.0
 
-* 添加 solon-ai-harness-goal 插件
-* 添加 solon-ai-harness-loop 插件
-* 添加 solon-ai-harness-steer 插件
-* 添加 solon-ai-harness-queue 插件
-* 添加 solon-ai-harness-host 插件
-* 添加 solon-ai-harness-testkit 插件
-* 添加 solon-ai-testkit 插件
-* 添加 solon-ai-talent-todo 插件
-* 添加 solon-ai-repo-zvec 插件
+* 新增 solon-ai-harness-goal 插件
+* 新增 solon-ai-harness-loop 插件
+* 新增 solon-ai-harness-steer 插件
+* 新增 solon-ai-harness-queue 插件
+* 新增 solon-ai-harness-host 插件
+* 新增 solon-ai-talent-todo 插件
+* 新增 solon-ai-repo-zvec 插件
+* 新增 cse3-solon-cloud-plugin 插件
 * 优化 solon-net-httputils 响应式支持
+* 优化 solon-expression Map 上下文适配器，Properties 系按 getProperty 取值并回退 Map#get 以支持宽松键匹配
 * 修复 solon SnelUtil 传 Properties/Props 时未走 kebab/camel 宽松匹配，导致 `@Condition(onExpression="${a.b.camelKey}")` 对 `a.b.camel-key` 配置不生效的问题（IKTW7U）
 * 修复 solon-expression `SnEL.eval` / `SnEL.evalTmpl` 传 `Properties` 系模型时只按物理键取值（未走 `getProperty`，即配置容器的读取口）的问题（IKTW7U）
 * 调整 solon-ai-talent-mount 更名为 solon-ai-mount （为存算分离提供支持）
