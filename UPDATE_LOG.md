@@ -24,6 +24,11 @@
 * 调整 Plugin 统一交给 AppContext 管理（之前由 SolonApp 或 PluginPackage 管理）？？
 
 
+### 4.2.1
+
+* 添加 solon-cache-caffeine3 插件版本管理
+* 添加 hibernate-jakarta-solon-plugin 插件版本管理
+
 ### 4.2.0
 
 * 新增 solon-ai-harness-goal 插件

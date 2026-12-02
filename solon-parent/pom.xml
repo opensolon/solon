@@ -6,7 +6,7 @@
 
     <groupId>org.noear</groupId>
     <artifactId>solon-parent</artifactId>
-    <version>4.2.0</version>
+    <version>4.2.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>${project.artifactId}</name>
@@ -2306,6 +2306,18 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-logging-logback-jakarta</artifactId>
+                <version>${solon-java17.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>hibernate-jakarta-solon-plugin</artifactId>
+                <version>${solon-java17.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>solon-cache-caffeine3</artifactId>
                 <version>${solon-java17.version}</version>
             </dependency>
 
