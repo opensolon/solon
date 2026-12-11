@@ -15,12 +15,16 @@
  */
 package org.noear.solon.core.util;
 
-import java.lang.reflect.Field;
+import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.noear.eggg.ClassEggg;
+import org.noear.eggg.ConstrEggg;
+import org.noear.eggg.FieldEggg;
+import org.noear.eggg.ParamEggg;
 import org.noear.solon.annotation.Inject;
 import org.noear.solon.lang.Internal;
 
@@ -114,31 +118,96 @@ public class IndexBuilder {
 	/**
 	 * 寻找依赖类
 	 *
+	 * <p>包含：</p>
+	 * <ul>
+	 *     <li>本类及父类声明的 {@link Inject} 字段（父类字段同样会被注入，需建立依赖关系）</li>
+	 *     <li>构造方法参数（构造器注入的依赖）</li>
+	 * </ul>
+	 *
 	 * @param clazz
 	 * @return 依赖类集合
 	 */
 	private List<Class<?>> findRelateClass(Class<?> clazz) {
 		List<Class<?>> clazzList = new ArrayList<>();
-		Field[] fields = ReflectUtil.getDeclaredFields(clazz);
 
-		for (Field field : fields) {
-			if (field.isAnnotationPresent(Inject.class)) {
-				Inject inject = field.getAnnotation(Inject.class);
-				if (inject.value().contains("${")) {
+		//1.字段注入（含父类字段）
+		ClassEggg clzEggg = EgggUtil.getClassEggg(clazz);
+
+		for (FieldEggg fieldEggg : clzEggg.getAllFieldEgggs()) {
+			Inject inject = getInject(fieldEggg.getAnnotations());
+			if (inject == null) {
+				continue;
+			}
+
+			if (inject.value().contains("${")) {
+				//注入的是参数, 略过
+				continue;
+			}
+
+			Class<?> fieldType = fieldEggg.getType();
+			if (fieldType == null || clazz.equals(fieldType)) {
+				//自己注入自己，略过
+				continue;
+			}
+
+			clazzList.add(fieldType);
+		}
+
+		//2.构造器注入
+		ConstrEggg creator = clzEggg.getCreator();
+		if (creator != null) {
+			for (ParamEggg paramEggg : creator.getParamEgggAry()) {
+				Inject inject = getInject(paramEggg.getAnnotations());
+				if (inject != null && inject.value().contains("${")) {
 					//注入的是参数, 略过
 					continue;
 				}
 
-				if (clazz.equals(field.getType())) {
-					//自己注入自己，略过
+				Class<?> paramType = paramEggg.getType();
+				if (paramType == null || paramType.isPrimitive() || paramType.isArray()) {
 					continue;
 				}
 
-				clazzList.add(field.getType());
+				if (paramType.isAssignableFrom(clazz)) {
+					//自己注入自己（含注入自身实现的接口），略过
+					continue;
+				}
+
+				if (isJdkType(paramType)) {
+					//jdk类型，不参与依赖排序
+					continue;
+				}
+
+				clazzList.add(paramType);
 			}
 		}
 
 		return clazzList;
+	}
+
+	/**
+	 * 获取 Inject 注解（没则返回 null）
+	 */
+	private static Inject getInject(Annotation[] annotations) {
+		if (annotations == null) {
+			return null;
+		}
+
+		for (Annotation an : annotations) {
+			if (an instanceof Inject) {
+				return (Inject) an;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * 是否为 jdk 类型（不参与依赖排序）
+	 */
+	private static boolean isJdkType(Class<?> clazz) {
+		String name = clazz.getName();
+		return name.startsWith("java.") || name.startsWith("javax.") || name.startsWith("jdk.") || name.startsWith("sun.");
 	}
 
 	/**
