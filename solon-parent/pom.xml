@@ -264,6 +264,12 @@
             </dependency>
 
             <dependency>
+                <groupId>org.jspecify</groupId>
+                <artifactId>jspecify</artifactId>
+                <version>${jspecify.version}</version>
+            </dependency>
+
+            <dependency>
                 <groupId>org.projectlombok</groupId>
                 <artifactId>lombok</artifactId>
                 <version>${lombok.version}</version>
@@ -665,6 +671,11 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>acp-core</artifactId>
+                <version>${solon-ai.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>acp-json-jackson2</artifactId>
                 <version>${solon-ai.version}</version>
             </dependency>
             <dependency>
