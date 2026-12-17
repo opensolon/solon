@@ -431,11 +431,8 @@ public class Props extends Properties {
     /**
      * 查找前缀匹配的配置项。
      * <p>
-     * 按逻辑键去重：{@code jdbc-url} 与 {@code jdbcUrl} 视为同一项，
-     * 默认以 camel 形式输出（便于 Bean 字段绑定）。物理存储仍只保留原文键。
-     * <p>
-     * 同逻辑键存在多个物理键时：优先取「物理键已是 logical（camel）」的值；
-     * 若都是或都不是，保留先遍历到的项（稳定可测）。
+     * 保留物理键原文，仅对前缀查询做 kebab/camel 宽松匹配。
+     * Bean 字段的名称转换由绑定阶段按需处理；Map 等普通数据不应改写 key。
      */
     protected void doFind(String keyStarts, BiConsumer<String, String> consumer) {
         String key2 = keyStarts;
@@ -445,9 +442,8 @@ public class Props extends Properties {
         int idx2alt = (key2alt != null) ? key2alt.length() : -1;
         // 用 size()（含 defaults 可见项）估容，减少 defaults 较多时的扩容
         int cap = Math.max(16, size() / 2 + 1);
-        // logical -> value；同逻辑键时 camel 物理键优先
+        // 保存原始相对键；不能在属性集合阶段将 kebab key 改写为 camel key。
         Map<String, String> values = new LinkedHashMap<>(cap);
-        Set<String> preferred = new HashSet<>(cap);
 
         forEach((k, v) -> {
             if (k instanceof String && v instanceof String) {
@@ -462,19 +458,7 @@ public class Props extends Properties {
                     return;
                 }
 
-                String logical = PropNameMapper.logicalKey(key);
-                boolean isPreferred = key.equals(logical);
-
-                if (!values.containsKey(logical)) {
-                    values.put(logical, (String) v);
-                    if (isPreferred) {
-                        preferred.add(logical);
-                    }
-                } else if (isPreferred && !preferred.contains(logical)) {
-                    // 先到的是 kebab，后到 camel：改为 camel 值
-                    values.put(logical, (String) v);
-                    preferred.add(logical);
-                }
+                values.putIfAbsent(key, (String) v);
             }
         });
 

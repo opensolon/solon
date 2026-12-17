@@ -382,7 +382,7 @@ public class PropsRelaxedBindingTest {
     // ------------------------------------------------------------------
 
     @Test
-    public void getProp_dedupAndCamelLogicalKey() {
+    public void getProp_preservesRawKeysAndRelaxedLookup() {
         Props props = new Props();
         Properties src = new Properties();
         src.setProperty("db1.jdbc-url", "url-v");
@@ -396,37 +396,34 @@ public class PropsRelaxedBindingTest {
         assertEquals("u1", sub.get("userName"));
         assertEquals("u1", sub.get("user-name"));
 
-        // 子视图物理键为逻辑 camel
-        assertTrue(sub.containsKey("jdbcUrl"));
-        assertTrue(sub.containsKey("userName"));
+        // 子视图和普通 Map 保留原始物理键；宽松映射只用于属性读取/绑定
+        assertTrue(sub.containsKey("jdbc-url"));
+        assertTrue(sub.containsKey("user-name"));
+        assertFalse(sub.containsKey("jdbcUrl"));
 
         Map<String, String> map = props.getMap("db1");
         assertEquals(2, map.size());
-        assertEquals("url-v", map.get("jdbcUrl"));
-        assertEquals("u1", map.get("userName"));
+        assertEquals("url-v", map.get("jdbc-url"));
+        assertEquals("u1", map.get("user-name"));
     }
 
     @Test
-    public void getProp_dedupWhenBothKebabAndCamelExist_prefersCamelPhysical() {
+    public void getProp_keepsDistinctRawKeysWhenAliasesBothExist() {
         Props props = new Props();
-        // 同逻辑键双物理键：camel 物理键优先（与 Hashtable 遍历顺序无关）
         props.put("db1.jdbc-url", "a");
         props.put("db1.jdbcUrl", "b");
 
         Props sub = props.getProp("db1");
-        assertEquals(1, sub.size());
+        assertEquals(2, sub.size());
+        assertEquals("a", sub.get("jdbc-url"));
         assertEquals("b", sub.get("jdbcUrl"));
-        assertEquals("b", sub.get("jdbc-url"));
+        assertTrue(sub.containsKey("jdbc-url"));
+        assertTrue(sub.containsKey("jdbcUrl"));
 
         Map<String, String> map = props.getMap("db1");
-        assertEquals(1, map.size());
+        assertEquals(2, map.size());
+        assertEquals("a", map.get("jdbc-url"));
         assertEquals("b", map.get("jdbcUrl"));
-
-        // 反向插入顺序：仍优先 camel 物理值
-        Props props2 = new Props();
-        props2.put("db1.jdbcUrl", "camel-v");
-        props2.put("db1.jdbc-url", "kebab-v");
-        assertEquals("camel-v", props2.getProp("db1").get("jdbcUrl"));
     }
 
     // ------------------------------------------------------------------
@@ -479,16 +476,23 @@ public class PropsRelaxedBindingTest {
     }
 
     @Test
-    public void getProp_camelPrefix_dedupBothForms() {
-        // 同时存在 kebab 和 camel 前缀的物理键：去重，camel 优先
+    public void getProp_camelPrefix_preservesSuffixAndDistinctPrefixKeys() {
+        // camel/kebab 前缀都可匹配，但前缀之后的 key 保留原始写法，不能合并别名项
         Props props = new Props();
-        props.put("mybatis-flex.config.cacheEnabled", "from-kebab");
+        props.put("mybatis-flex.config.cache-enabled", "from-kebab");
         props.put("mybatisFlex.config.cacheEnabled", "from-camel");
 
         Props sub = props.getProp("mybatisFlex");
-        assertEquals(1, sub.size());
-        // camel 物理键优先
+        assertEquals(2, sub.size());
+        assertEquals("from-kebab", sub.get("config.cache-enabled"));
         assertEquals("from-camel", sub.get("config.cacheEnabled"));
+        assertTrue(sub.containsKey("config.cache-enabled"));
+        assertTrue(sub.containsKey("config.cacheEnabled"));
+
+        Map<String, String> map = props.getMap("mybatisFlex");
+        assertEquals(2, map.size());
+        assertEquals("from-kebab", map.get("config.cache-enabled"));
+        assertEquals("from-camel", map.get("config.cacheEnabled"));
     }
 
     @Test
@@ -513,8 +517,8 @@ public class PropsRelaxedBindingTest {
 
         Map<String, String> map = props.getMap("mybatisFlex");
         assertTrue(map.size() > 0);
-        // getProp 会去掉前导点；getMap 也去掉
-        assertTrue(map.containsKey("config.key1") || map.values().contains("v1"));
+        // getMap 返回原始相对 key，不做 suffix 驼峰转换
+        assertEquals("v1", map.get("config.key1"));
     }
 
     @Test
@@ -667,7 +671,7 @@ public class PropsRelaxedBindingTest {
     }
 
     @Test
-    public void find_emitsLogicalKeys() {
+    public void find_emitsOriginalKeys() {
         Props props = new Props();
         props.put("p.jdbc-url", "v");
         props.put("p.max-size", "10");
@@ -676,9 +680,9 @@ public class PropsRelaxedBindingTest {
         props.find("p", found::put);
 
         assertEquals(2, found.size());
-        // doFind 输出带前导点的 logical suffix：.jdbcUrl
-        assertTrue(found.containsKey(".jdbcUrl") || found.containsKey("jdbcUrl")
-                || found.keySet().stream().anyMatch(k -> k.endsWith("jdbcUrl")));
+        // find 返回原始相对 key
+        assertTrue(found.containsKey(".jdbc-url") || found.containsKey("jdbc-url"));
+        assertTrue(found.containsKey(".max-size") || found.containsKey("max-size"));
         assertEquals("v", props.getProp("p").get("jdbcUrl"));
         assertEquals("10", props.getProp("p").get("maxSize"));
     }
@@ -995,7 +999,7 @@ public class PropsRelaxedBindingTest {
         assertEquals("jdbc:s", props.get("test.datasource.jdbcUrl"));
         assertEquals("80", props.get("my.app.serverPort"));
         assertEquals("80", props.getProp("my.app").get("serverPort"));
-        assertEquals("jdbc:s", props.getMap("test.datasource").get("jdbcUrl"));
+        assertEquals("jdbc:s", props.getMap("test.datasource").get("jdbc-url"));
     }
 
     @Test
