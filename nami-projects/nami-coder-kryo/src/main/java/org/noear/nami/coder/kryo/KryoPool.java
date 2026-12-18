@@ -30,10 +30,16 @@ public class KryoPool {
     protected static final String label = "application/kryo";
     private final Queue<Kryo> objects = new ConcurrentLinkedQueue<>();
 
+    /**
+     * 反序列化类过滤器（解码时生效）
+     */
+    protected final KryoClassFilter classFilter = KryoClassFilter.defaults();
+
     protected Kryo obtain() {
         Kryo tmp = objects.poll();
         if (tmp == null) {
-            tmp = new Kryo();
+            // 响应体来自远端服务，属于不可信数据：解码时按类名白名单控制
+            tmp = new Kryo(new SafeDefaultClassResolver(classFilter), null);
             tmp.setRegistrationRequired(false);
         }
         return tmp;
