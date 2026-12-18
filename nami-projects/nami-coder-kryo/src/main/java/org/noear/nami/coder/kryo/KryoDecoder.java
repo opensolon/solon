@@ -34,6 +34,15 @@ import java.lang.reflect.Type;
 public class KryoDecoder extends KryoPool implements Decoder {
     public static final KryoDecoder instance = new KryoDecoder();
 
+    /**
+     * 反序列化类过滤器（可按需追加 allow / deny 规则）
+     *
+     * @since 4.3.0
+     */
+    public KryoClassFilter classFilter() {
+        return classFilter;
+    }
+
     @Override
     public String enctype() {
         return label;
