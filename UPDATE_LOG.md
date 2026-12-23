@@ -29,6 +29,7 @@
 * 修复 nami-coder-kryo 类安全问题(GHSA-mjm4-pq9c-4qp8)
 * 添加 solon-cache-caffeine3 插件版本管理
 * 添加 hibernate-jakarta-solon-plugin 插件版本管理
+* snack4 升级为 4.0.61
 
 ### 4.2.0
 
