@@ -40,7 +40,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 在配置为 {@code aliyun.oss.access-key-id} 时不生效。
  *
  * @author noear
- * @since 4.2.0
  */
 public class ConditionExpressionRelaxedTest {
     // ---------------------------------------------------------------
