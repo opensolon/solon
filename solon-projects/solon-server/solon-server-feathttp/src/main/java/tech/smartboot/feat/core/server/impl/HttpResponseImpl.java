@@ -46,15 +46,16 @@ class HttpResponseImpl extends AbstractResponse {
         if (closed) {
             return;
         }
+        closed = true;
         try {
             if (outputStream != null && !outputStream.isClosed()) {
                 outputStream.close();
             }
         } catch (IOException ignored) {
         } finally {
-            request.getAioSession().close();
+            // 当缓冲区存在大量待输出数据时，close(true) 可能导致数据丢失
+            request.getAioSession().close(false);
         }
-        closed = true;
     }
 
 }

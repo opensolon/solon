@@ -18,5 +18,5 @@ public class Feat {
     /**
      * 当前 Feat 框架版本号
      */
-    public static final String VERSION = "v2.3.1";
+    public static final String VERSION = "v2.5.0";
 }

@@ -43,7 +43,7 @@
 
         <nami.version>4.3.0-SNAPSHOT</nami.version>
         <solon-core.version>4.3.0-SNAPSHOT</solon-core.version>
-        <solon-server.version>4.1.1</solon-server.version>
+        <solon-server.version>4.3.0-SNAPSHOT</solon-server.version>
         <solon-serialization.version>4.2.0</solon-serialization.version>
 
         <solonx.version>1.4.0</solonx.version>

@@ -19,7 +19,6 @@ import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
@@ -86,43 +85,49 @@ public abstract class FeatOutputStream extends OutputStream implements Reset {
         }
     }
 
-    public final void write(byte[] b, int off, int len, Consumer<FeatOutputStream> consumer) throws IOException {
+    public final void write(byte[] b, int off, int len, Runnable callback) throws IOException {
         writeHeader(HeaderWriteSource.WRITE);
         if (len == 0) {
-            consumer.accept(this);
+            callback.run();
             return;
         }
         if (chunkedSupport) {
             byte[] start = (Integer.toHexString(len) + "\r\n").getBytes();
             writeBuffer.write(start);
             writeBuffer.write(b, off, len);
-            writeBuffer.write(FeatUtils.CRLF_BYTES, 0, 2, writeBuffer -> consumer.accept(FeatOutputStream.this));
+            writeBuffer.write(FeatUtils.CRLF_BYTES, c -> callback.run());
         } else {
-            writeBuffer.write(b, off, len, writeBuffer -> consumer.accept(FeatOutputStream.this));
+            writeBuffer.write(ByteBuffer.wrap(b, off, len).array(), c -> callback.run());
         }
     }
 
-    public final void transferFrom(ByteBuffer buffer, Consumer<FeatOutputStream> consumer) throws IOException {
+    public final void write(ByteBuffer buffer, Runnable callback) throws IOException {
         writeHeader(HeaderWriteSource.WRITE);
         if (!chunkedSupport) {
-            writeBuffer.transferFrom(buffer, writeBuffer -> consumer.accept(FeatOutputStream.this));
+            writeBuffer.write(buffer.array(), c->callback.run());
             return;
         }
         byte[] start = (Integer.toHexString(buffer.remaining()) + "\r\n").getBytes();
         if (buffer.position() >= start.length) {
-            buffer.put(start, buffer.position() - start.length, start.length);
-            buffer.position(buffer.position() - start.length);
+            int pos = buffer.position() - start.length;
+            buffer.position(pos);
+            buffer.put(start);
+            buffer.position(pos);
         } else {
             writeBuffer.write(start);
         }
         if (buffer.capacity() - buffer.limit() >= FeatUtils.CRLF_BYTES.length) {
-            buffer.put(FeatUtils.CRLF_BYTES, buffer.limit(), FeatUtils.CRLF_BYTES.length);
+            int pos = buffer.position();
+            int limit = buffer.limit();
             buffer.limit(buffer.limit() + FeatUtils.CRLF_BYTES.length);
-            writeBuffer.transferFrom(buffer, writeBuffer -> consumer.accept(FeatOutputStream.this));
+            buffer.position(limit);
+            buffer.put(FeatUtils.CRLF_BYTES);
+            buffer.position(pos);
+            writeBuffer.write(buffer.array(), c->callback.run());
         } else {
-            writeBuffer.transferFrom(buffer, writeBuffer -> {
+            writeBuffer.write(buffer.array(), c -> {
                 try {
-                    writeBuffer.write(FeatUtils.CRLF_BYTES, 0, 2, buffer1 -> consumer.accept(FeatOutputStream.this));
+                    writeBuffer.write(FeatUtils.CRLF_BYTES, c1->callback.run());
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
@@ -149,7 +154,7 @@ public abstract class FeatOutputStream extends OutputStream implements Reset {
                 writeBuffer.write("0\r\n".getBytes());
                 Map<String, String> map = trailerSupplier.get();
                 for (String key : map.keySet()) {
-                    writeBuffer.write((key + ": " + map.get(key) + "\r\n").getBytes());
+                    writeBuffer.write((key + ":" + map.get(key) + "\r\n").getBytes());
                 }
                 writeBuffer.write(FeatUtils.CRLF_BYTES);
             } else {
@@ -170,6 +175,9 @@ public abstract class FeatOutputStream extends OutputStream implements Reset {
     public final void reset() {
         committed = closed = false;
         chunkedSupport = true;
+        //清理跨请求残留状态，防止上一响应的trailer与remaining计数泄漏到当前响应
+        remaining = -1;
+        trailerSupplier = null;
     }
 
 
