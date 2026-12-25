@@ -80,8 +80,13 @@ public abstract class DbTran extends DbTranNode implements TranNode {
                 Connection con = ds.getConnection();
 
                 try {
-                    if (con.getAutoCommit() != false) {
-                        con.setAutoCommit(false);
+                    try {
+                        if (con.getAutoCommit() != false) {
+                            con.setAutoCommit(false);
+                        }
+                    } catch (SQLException | UnsupportedOperationException e) {
+                        //可能不支持事务（如 ClickHouse 等驱动 setAutoCommit 抛 UnsupportedOperationException）
+                        log.warn("Transaction invalid: {}", e.getMessage());
                     }
 
                     //只有成功才加入
@@ -91,7 +96,7 @@ public abstract class DbTran extends DbTranNode implements TranNode {
                         if (con.isReadOnly() != meta.readOnly()) {
                             con.setReadOnly(meta.readOnly());
                         }
-                    } catch (SQLException e) {
+                    } catch (SQLException | UnsupportedOperationException e) {
                         //可能不支持事务只读模式
                         log.warn("Transaction readonly nonsupport: {}", e.getMessage());
                     }
@@ -101,11 +106,11 @@ public abstract class DbTran extends DbTranNode implements TranNode {
                         if (meta.isolation().level > 0) {
                             con.setTransactionIsolation(meta.isolation().level);
                         }
-                    } catch (SQLException e) {
+                    } catch (SQLException | UnsupportedOperationException e) {
                         //可能不支持事务隔离策略
                         log.warn("Transaction isolation nonsupport: {}", e.getMessage());
                     }
-                } catch (SQLException e) {
+                } catch (SQLException | UnsupportedOperationException e) {
                     //可能不支持事务
                     log.warn("Transaction invalid: {}", e.getMessage());
                 }
