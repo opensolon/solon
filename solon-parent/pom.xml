@@ -922,7 +922,7 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-data</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-core.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.noear</groupId>
