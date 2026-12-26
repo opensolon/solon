@@ -80,13 +80,8 @@ public abstract class DbTran extends DbTranNode implements TranNode {
                 Connection con = ds.getConnection();
 
                 try {
-                    try {
-                        if (con.getAutoCommit() != false) {
-                            con.setAutoCommit(false);
-                        }
-                    } catch (SQLException | UnsupportedOperationException e) {
-                        //可能不支持事务（如 ClickHouse 等驱动 setAutoCommit 抛 UnsupportedOperationException）
-                        log.warn("Transaction invalid: {}", e.getMessage());
+                    if (con.getAutoCommit() != false) {
+                        con.setAutoCommit(false);
                     }
 
                     //只有成功才加入
