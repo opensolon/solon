@@ -106,10 +106,12 @@ public class CpuDetector extends AbstractDetector {
     private void readCpuRatioForLinux(Map<String,Object> detectorInfo) throws Exception {
         String text = CmdUtil.execute("/bin/sh", "-c", "top -b -n 2 -d 0.1 | grep 'Cpu(s)'");
         List<String[]> ratios = matcher(topPattern, text);
-        float idle = 0.0F;
-        for (String[] ratio : ratios) {
-            idle += Float.valueOf(ratio[1]);
+        if (ratios.isEmpty()) {
+            return;
         }
+        // top -n 2 输出两行采样（首行是开机以来均值，次行是采样间隔内均值），
+        // 只取最后一行的 idle，避免把两行 idle 相加得到负的 ratio
+        float idle = Float.valueOf(ratios.get(ratios.size() - 1)[1]);
         detectorInfo.put("ratio", 100.0F - idle);
     }
 }
