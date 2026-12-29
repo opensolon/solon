@@ -95,16 +95,16 @@ public abstract class FeatOutputStream extends OutputStream implements Reset {
             byte[] start = (Integer.toHexString(len) + "\r\n").getBytes();
             writeBuffer.write(start);
             writeBuffer.write(b, off, len);
-            writeBuffer.write(FeatUtils.CRLF_BYTES, c -> callback.run());
+            writeBuffer.write(ByteBuffer.wrap(FeatUtils.CRLF_BYTES), callback);
         } else {
-            writeBuffer.write(ByteBuffer.wrap(b, off, len).array(), c -> callback.run());
+            writeBuffer.write(ByteBuffer.wrap(b, off, len), callback);
         }
     }
 
     public final void write(ByteBuffer buffer, Runnable callback) throws IOException {
         writeHeader(HeaderWriteSource.WRITE);
         if (!chunkedSupport) {
-            writeBuffer.write(buffer.array(), c->callback.run());
+            writeBuffer.write(buffer, callback);
             return;
         }
         byte[] start = (Integer.toHexString(buffer.remaining()) + "\r\n").getBytes();
@@ -123,11 +123,11 @@ public abstract class FeatOutputStream extends OutputStream implements Reset {
             buffer.position(limit);
             buffer.put(FeatUtils.CRLF_BYTES);
             buffer.position(pos);
-            writeBuffer.write(buffer.array(), c->callback.run());
+            writeBuffer.write(buffer, callback);
         } else {
-            writeBuffer.write(buffer.array(), c -> {
+            writeBuffer.write(buffer, () -> {
                 try {
-                    writeBuffer.write(FeatUtils.CRLF_BYTES, c1->callback.run());
+                    writeBuffer.write(ByteBuffer.wrap(FeatUtils.CRLF_BYTES), callback);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }

@@ -26,9 +26,11 @@
 
 ### 4.2.1
 
-* 修复 nami-coder-kryo 类安全问题(GHSA-mjm4-pq9c-4qp8)
 * 添加 solon-cache-caffeine3 插件版本管理
 * 添加 hibernate-jakarta-solon-plugin 插件版本管理
+* 优化 solon-data DbTran 事务异常控制
+* 优化 solon-health-detector CpuDetector Linux 下只取 top 最后一行采样计算 CPU 使用率
+* 修复 nami-coder-kryo 类安全问题(GHSA-mjm4-pq9c-4qp8)
 * snack4 升为 4.0.61
 * feat-http 升为 2.5.0
 
