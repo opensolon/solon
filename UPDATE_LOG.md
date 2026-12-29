@@ -33,6 +33,7 @@
 * 修复 nami-coder-kryo 类安全问题(GHSA-mjm4-pq9c-4qp8)
 * snack4 升为 4.0.61
 * feat-http 升为 2.5.0
+* vertx 升为 4.5.37
 
 ### 4.2.0
 
