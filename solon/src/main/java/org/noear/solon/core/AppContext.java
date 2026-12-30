@@ -495,31 +495,31 @@ public class AppContext extends BeanContainer {
         //EntityConverter //v3.6
         if (bw.raw() instanceof EntityConverter) {
             app().chains().addEntityConverter(bw.raw(), bw.index());
-            singletonHint = "EntityConverter";
+            singletonHint = EntityConverter.class.getSimpleName();
         }
 
         //Filter
         if (bw.raw() instanceof Filter) {
             app().router().filter(bw.index(), bw.raw());
-            singletonHint = "Filter";
+            singletonHint = Filter.class.getSimpleName();
         }
 
         //RouterInterceptor
         if (bw.raw() instanceof RouterInterceptor) {
             app().router().routerInterceptor(bw.index(), bw.raw());
-            singletonHint = "RouterInterceptor";
+            singletonHint = RouterInterceptor.class.getSimpleName();
         }
 
         //ReturnValueHandler
         if (bw.raw() instanceof ReturnValueHandler) {
             app().chains().addReturnHandler(bw.raw(), bw.index());
-            singletonHint = "ReturnValueHandler";
+            singletonHint =  ReturnValueHandler.class.getSimpleName();
         }
 
         //MethodArgumentResolver
         if (bw.raw() instanceof MethodArgumentResolver) {
             app().chains().addArgumentResolver(bw.raw(), bw.index());
-            singletonHint = "MethodArgumentResolver";
+            singletonHint = MethodArgumentResolver.class.getSimpleName();
         }
 
         //Converter
