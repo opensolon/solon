@@ -6,7 +6,7 @@
 
     <groupId>org.noear</groupId>
     <artifactId>solon-parent</artifactId>
-    <version>4.3.0-SNAPSHOT</version>
+    <version>4.3.0</version>
     <packaging>pom</packaging>
 
     <name>${project.artifactId}</name>
@@ -32,7 +32,7 @@
         <maven-war.version>3.4.0</maven-war.version>
 
         <solon.version>4.2.0</solon.version>
-        <solon-ai.version>4.3.0-SNAPSHOT</solon-ai.version>
+        <solon-ai.version>4.3.0</solon-ai.version>
         <solon-flow.version>4.1.1</solon-flow.version>
         <solon-expression.version>4.2.0</solon-expression.version>
         <solon-cloud.version>4.1.1</solon-cloud.version>
@@ -43,7 +43,7 @@
 
         <nami.version>4.2.0</nami.version>
 
-        <solon430.version>4.3.0-SNAPSHOT</solon430.version>
+        <solon430.version>4.3.0</solon430.version>
 
         <solonx.version>1.4.0</solonx.version>
 
@@ -131,7 +131,7 @@
         <jsoup.version>1.18.3</jsoup.version>
 
         <junit4.version>4.13.2</junit4.version>
-        <junit5.version>5.14.4</junit5.version>
+        <junit5.version>5.14.5</junit5.version>
         <hamcrest.version>2.2</hamcrest.version>
         <mockito.version>4.11.0</mockito.version>
 
