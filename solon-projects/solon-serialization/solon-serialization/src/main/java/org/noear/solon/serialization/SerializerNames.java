@@ -23,9 +23,7 @@ package org.noear.solon.serialization;
  */
 public interface SerializerNames {
     String AT_JSON = "@json";
-    String AT_JSON_TYPED = "@type_json";
     String AT_XML = "@xml";
-    String AT_XML_TYPED = "@type_xml";
     String AT_PROPERTIES = "@properties";
     String AT_FURY = "@fury";
     String AT_FORY = "@fory";
@@ -33,4 +31,16 @@ public interface SerializerNames {
     String AT_ABC = "@abc";
     String AT_HESSIAN = "@hessian";
     String AT_PROTOBUF = "@protobuf";
+
+    /**
+     * @deprecated 4.2.0
+     */
+    @Deprecated
+    String AT_JSON_TYPED = "@type_json";
+
+    /**
+     * @deprecated 4.2.0
+     */
+    @Deprecated
+    String AT_XML_TYPED = "@type_xml";
 }
