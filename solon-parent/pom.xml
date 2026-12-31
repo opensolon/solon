@@ -1246,16 +1246,6 @@
             </dependency>
             <dependency>
                 <groupId>org.noear</groupId>
-                <artifactId>solon-serialization-jackson-xml</artifactId>
-                <version>${solon.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.noear</groupId>
-                <artifactId>solon-serialization-jackson3-xml</artifactId>
-                <version>${solon.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.noear</groupId>
                 <artifactId>solon-serialization-snack3</artifactId>
                 <version>${solon.version}</version>
             </dependency>
@@ -2252,6 +2242,18 @@
 
 
             <!-- jakarta plugins:: start -->
+
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>solon-serialization-jackson-xml</artifactId>
+                <version>${solon-java17.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>solon-serialization-jackson3-xml</artifactId>
+                <version>${solon-java17.version}</version>
+            </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
