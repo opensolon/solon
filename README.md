@@ -32,8 +32,11 @@ Solon
     <a target="_blank" href="https://www.oracle.com/java/technologies/javase/jdk21-archive-downloads.html">
 		<img src="https://img.shields.io/badge/JDK-21-green.svg" alt="jdk-21" />
 	</a>
-    <a target="_blank" href="https://www.oracle.com/java/technologies/downloads/">
+    <a target="_blank" href="https://www.oracle.com/java/technologies/javase/jdk25-archive-downloads.html">
 		<img src="https://img.shields.io/badge/JDK-25-green.svg" alt="jdk-25" />
+	</a>
+    <a target="_blank" href="https://www.oracle.com/java/technologies/downloads/">
+		<img src="https://img.shields.io/badge/JDK-27-green.svg" alt="jdk-27" />
 	</a>
     <br />
     <a target="_blank" href='https://gitee.com/opensolon/solon/stargazers'>
