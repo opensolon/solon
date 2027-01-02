@@ -42,8 +42,8 @@
         <solon-java25.version>4.1.1</solon-java25.version>
 
         <nami.version>4.3.1-SNAPSHOT</nami.version>
-
-        <solon430.version>4.3.1-SNAPSHOT</solon430.version>
+        <solon-server.version>4.3.1-SNAPSHOT</solon-server.version>
+        <solon-serialization.version>4.2.0</solon-serialization.version>
 
         <solonx.version>1.4.0</solonx.version>
 
@@ -362,7 +362,7 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon</artifactId>
-                <version>${solon430.version}</version>
+                <version>${solon.version}</version>
             </dependency>
 
             <dependency>
@@ -386,115 +386,115 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-jdkhttp</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-netahttp</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-smarthttp</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-feathttp</artifactId>
-                <version>${solon430.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-grizzly</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-grizzly-add-websocket</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-vertx</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-tomcat</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-tomcat-add-jsp</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-tomcat-add-websocket</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-jetty</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-jetty-add-jsp</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-jetty-add-websocket</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-undertow</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-undertow-add-jsp</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-websocket</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-websocket-netty</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-server-socketd</artifactId>
-                <version>${solon.version}</version>
+                <version>${solon-server.version}</version>
             </dependency>
 
             <dependency>
@@ -915,7 +915,7 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-data</artifactId>
-                <version>${solon430.version}</version>
+                <version>${solon.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.noear</groupId>
@@ -1068,7 +1068,7 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>solon-health-detector</artifactId>
-                <version>${solon430.version}</version>
+                <version>${solon.version}</version>
             </dependency>
 
             <dependency>
@@ -1451,7 +1451,7 @@
             <dependency>
                 <groupId>org.noear</groupId>
                 <artifactId>nami-coder-kryo</artifactId>
-                <version>${solon430.version}</version>
+                <version>${nami.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.noear</groupId>
