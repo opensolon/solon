@@ -56,7 +56,7 @@ Solon
 <hr />
 
 <p align="center">
-700% higher concurrency 50% memory savings Startup is 10 times faster. Packing 90% smaller; It also supports java8 ~ java26, native runtime.
+700% higher concurrency 50% memory savings Startup is 10 times faster. Packing 90% smaller; It also supports java8 ~ java27, native runtime.
 <br/>
 Built from scratch, with more flexible interface specifications and an open ecosystem
 </p>
